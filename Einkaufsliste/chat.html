@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXON | OMNIDRIVE V2.6</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050805;
+            color: #00ffcc;
+            font-family: '-apple-system', sans-serif;
+            overflow: hidden;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(0, 255, 204, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 204, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+
+        #lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000a00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .lock-box {
+            background: #001100;
+            border: 2px solid #00ffcc;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.4);
+            min-width: 350px;
+        }
+
+        .lock-box input {
+            display: block;
+            margin: 20px auto;
+            padding: 15px;
+            width: 100%;
+            background: #000;
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            font-size: 1.5rem;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn-init {
+            background: #00ffcc;
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: 100%;
+        }
+
+        #error-msg {
+            color: #ff4444;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none;
+            text-transform: uppercase;
+        }
+
+        #chat-container {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1000px;
+            margin: 0 auto;
+            border-left: 1px solid #004433;
+            border-right: 1px solid #004433;
+            background: rgba(0, 10, 5, 0.97);
+        }
+
+        #header {
+            padding: 20px;
+            border-bottom: 1px solid #00ffcc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 255, 204, 0.05);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        #wave-container {
+            width: 180px;
+            height: 50px;
+            display: none;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            filter: blur(0.5px);
+        }
+
+        #messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .msg {
+            max-width: 90%;
+            line-height: 1.6;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.1);
+        }
+
+        .bot-msg {
+            color: #00ffcc;
+        }
+
+        .user-msg {
+            color: #ffffff;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        .input-area {
+            padding: 25px;
+            border-top: 1px solid #004433;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input#user-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #00ffcc;
+            color: #00ffcc;
+            padding: 12px;
+            outline: none;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .btn-action {
+            background: transparent;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-family: -apple-system, sans serif;
+            transition: 0.3s;
+        }
+
+        .btn-action:hover {
+            color: red;
+            border: 1px solid red;
+            font-family: -apple-system, sans serif;
+        }
+
+        .btn-mic.listening {
+            background: #ff4444;
+            color: white;
+            border-color: #ff4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        a{
+            color: whitesmoke;
+            text-decoration: none;
+        }
+
+        a:hover{
+            color: red;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-bg"></div>
+
+    <div id="lock-screen">
+        <div class="lock-box">
+            <h2 style="letter-spacing: 5px; font-family: 'Share Tech Mono';">AXON // V2.6</h2>
+            <input type="password" id="pin" placeholder="PIN CODE" maxlength="4">
+            <button class="btn-init" onclick="unlockChat()">LOGIN</button>
+            <div id="error-msg">PIN ist falsch. Zugriff verweigert.</div>
+                <a href="index.html">Abbrechen</a>
+        </div> 
+    </div>
+
+    <div id="chat-container">
+        <div id="header">
+            <button onclick="location.reload()" class="btn-action">ABBRECHEN</button>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span style="letter-spacing: 2px;">AXON OMNIDRIVE_V2.6</span>
+                <div id="wave-container"><canvas id="siri-wave"></canvas></div>
+            </div>
+            <span id="status-led" style="font-size: 0.7rem; color: #00ffcc; animation: pulse 2s infinite;">●
+                DEEP_ARCHIVE_ACTIVE</span>
+        </div>
+
+        <div id="messages"></div>
+
+        <div class="input-area">
+            <button id="mic-btn" class="btn-action btn-mic" onclick="toggleListening()">🎤</button>
+            <button id="voice-toggle" class="btn-action" onclick="cycleVoice()">VOICE: F</button>
+            <input type="text" id="user-input" placeholder="Nachricht oder Geschichte anfordern..." autocomplete="off">
+            <button class="btn-action" onclick="handleManualSend()">SEND</button>
+        </div>
+    </div>
+
+    <script>
+        const STORIES = [
+            {
+                title: "Hänsel und Gretel",
+                text: "Es war einmal ein armer Holzhacker, der lebte mit seiner Frau und seinen zwei Kindern, Hänsel und Gretel, an einem großen Wald. Sie hatten wenig zu beißen und zu brechen. Als eine große Teuerung ins Land kam, sprach die Stiefmutter: 'Wir wollen die Kinder morgen in den tiefsten Wald führen, damit sie nicht zurückfinden.' Die Kinder hörten das, und Hänsel sammelte weiße Kieselsteine. Am nächsten Tag streute er sie auf den Weg und sie fanden zurück. Doch beim zweiten Mal hatten sie nur Brot, und die Vögel fraßen die Krümel auf. Sie verirrten sich und fanden ein Haus aus Brot und Kuchen, bewohnt von einer bösen Hexe. Sie sperrte Hänsel ein, um ihn zu mästen. Doch die kluge Gretel überlistete die Hexe, schob sie in den Ofen und befreite ihren Bruder. Mit Taschen voller Edelsteine fanden sie den Weg zurück nach Hause, wo der Vater sie voller Reue und Freude empfing."
+            },
+            {
+                title: "Der Hüter der verlorenen Zeit",
+                text: "Tief in den Schweizer Alpen, verborgen hinter einem Wasserfall, der nach oben fließt, lebt der alte Chronos. Er hütet die verlorene Zeit – all jene Sekunden, die Menschen mit Warten, Angst oder Hass vergeudet haben. In seinem riesigen Gewölbe stehen Milliarden von Sanduhren, deren Sand niemals versiegt. Einmal schenkte er einem traurigen Jungen eine goldene Stunde aus seinem Vorrat. Er sagte: 'Zeit ist nicht das, was die Uhr anzeigt, sondern das, was dein Herz fühlt.' Der Junge nutzte diese Stunde, um Frieden mit seinem Vater zu schließen. Seitdem heißt es, wer die Stille der Berge wirklich hört, bekommt einen Moment Zeit gesekt, der ewig dauert."
+            },
+            {
+                title: "Die Neon-Dämmerung",
+                text: "Im Jahr 2084 war die Welt unter einer schicht aus Stahl und Silizium begraben. In Neo-Berlin, wo die Sonne nur noch ein Mythos war, fand der junge Mechaniker Kael eine uralte KI-Einheit in einem Schrotthaufen. Diese Einheit besaß keine Seriennummer, sondern trug ein digitales Siegel mit der Aufschrift 'Seele'. Als Kael sie aktivierte, projizierte die KI keine Daten, sondern bunte Erinnerungen an grüne Wiesen und den Duft von Sommerregen an die kalten Betonwände. Die Nachricht verbreitete sich wie ein Virus durch das Netz der Stadt. Die Menschen begannen, ihre Bildschirme auszuschalten und sich gegenseitig in die Augen zu sehen. In jener Nacht sah man zum ersten Mal seit Jahrzehnten wieder die echten Sterne über den Wolkenkratzern blitzen."
+            },
+            {
+                title: "Das Geheimnis von Atlantis",
+                text: "Vor Jahrtausenden, als das Meer noch jung war, herrschten die Atlanter über eine Zivilisation aus Kristall und Licht. Ihre Schiffe flogen mit der Kraft der Gedanken, und ihre Gärten blühten mitten im Ozean. Doch ihr Stolz wurde so groß wie ihre Türme. Sie glaubten, sie könnten die Gezeiten beherrschen und die Götter herausfordern. In einer einzigen Nacht der Finsternis bebte die Erde, und der Ozean erhob sich wie ein zorniger Riese. Atlantis versank im Abgrund. Man sagt, die Ruinen leuchten noch heute in den tiefsten Gräben, und die Fische singen dort Lieder über die Demut, die die Menschen vergessen haben. Nur wer ein reines Herz hat, kann in der Brandung das ferne Echo der atlantischen Glocken hören."
+            }
+        ];
+
+        const messagesDiv = document.getElementById('messages');
+        const userInput = document.getElementById('user-input');
+        const micBtn = document.getElementById('mic-btn');
+        const waveCont = document.getElementById('wave-container');
+        const canvas = document.getElementById('siri-wave');
+        const ctx = canvas.getContext('2d');
+        const synth = window.speechSynthesis;
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        let recognition, messageStep = 0, tempRecipient = "", animationId, phase = 0, voiceMode = 0;
+
+        function drawWave() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); phase += 0.2;
+            const waves = [{ c: 'rgba(0,255,204,0.8)', a: 12 }, { c: 'rgba(66,133,244,0.6)', a: 18 }, { c: 'rgba(155,81,224,0.5)', a: 10 }];
+            waves.forEach((w, i) => {
+                ctx.beginPath(); ctx.strokeStyle = w.c; ctx.lineWidth = 3;
+                for (let x = 0; x < canvas.width; x++) {
+                    const angle = (x / canvas.width) * Math.PI * 2;
+                    const y = Math.sin(angle + phase * 0.1 + i) * w.a + canvas.height / 2;
+                    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            });
+            animationId = requestAnimationFrame(drawWave);
+        }
+
+        function startWave() { waveCont.style.display = 'block'; canvas.width = waveCont.offsetWidth; canvas.height = waveCont.offsetHeight; if (!animationId) drawWave(); }
+        function stopWave() { if (!synth.speaking && !micBtn.classList.contains('listening')) { waveCont.style.display = 'none'; cancelAnimationFrame(animationId); animationId = null; } }
+
+        const voiceSettings = [{ l: "WEIBLICH", p: 0.95, r: 1 }, { l: "MÄNNLICH", p: 0.01, r: 0.85 }, { l: "HUMAN", p: 1.1, r: 1 }];
+        function cycleVoice() { voiceMode = (voiceMode + 1) % voiceSettings.length; document.getElementById('voice-toggle').innerText = `VOICE: ${voiceSettings[voiceMode].l[0]}`; speak("Vocal-Sync aktualisiert."); }
+
+        function speak(text) {
+            synth.cancel();
+            const parts = text.match(/[^\.!\?]+[\.!\?]+/g) || [text];
+            let currentPart = 0;
+
+            function playNextPart() {
+                if (currentPart >= parts.length) return;
+                const partText = parts[currentPart].trim();
+                const ut = new SpeechSynthesisUtterance(partText);
+                const cfg = voiceSettings[voiceMode];
+                ut.rate = cfg.r;
+                ut.lang = 'de-DE';
+
+                if (partText.endsWith('?')) {
+                    ut.pitch = cfg.p + 0.4;
+                } else {
+                    ut.pitch = cfg.p;
+                }
+
+                ut.onstart = startWave;
+                ut.onend = () => {
+                    currentPart++;
+                    if (currentPart < parts.length) {
+                        playNextPart();
+                    } else {
+                        stopWave();
+                        if (messageStep > 0) setTimeout(() => recognition.start(), 600);
+                    }
+                };
+                synth.speak(ut);
+            }
+            playNextPart();
+        }
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition(); recognition.lang = 'de-DE';
+            recognition.onstart = () => { micBtn.classList.add('listening'); startWave(); };
+            recognition.onresult = (e) => processCommand(e.results[0][0].transcript);
+            recognition.onend = () => { micBtn.classList.remove('listening'); stopWave(); };
+        }
+
+        async function processCommand(cmd) {
+            addMessage(cmd, 'user');
+            const input = cmd.toLowerCase();
+            let response = "";
+
+            if (messageStep === 1) {
+                tempRecipient = cmd; response = `Empfänger ${tempRecipient} bereit. Was ist der Inhalt?`; messageStep = 2;
+            } else if (messageStep === 2) {
+                response = `Nachricht an ${tempRecipient} wurde übermittelt.`; messageStep = 0;
+            }
+            else if (input === "hallo" || input === "hi" || input === "hey") {
+                response = "Guten Tag. System AXON ist bereit. Wie kann ich Ihnen heute behilflich sein?";
+            }
+            else if (input.includes("geschichte") || input.includes("erzähl") || input.includes("hänsel")) {
+                addMessage("ZUGRIFF AUF DEEP-ARCHIVE...", 'bot');
+                speak("Ich greife auf die Langzeit-Datensätze zu. Bitte warten.");
+                setTimeout(() => {
+                    const story = STORIES[Math.floor(Math.random() * STORIES.length)];
+                    addMessage(`GELADEN: ${story.title.toUpperCase()}`, 'bot');
+                    speak(`${story.title}. ${story.text}`);
+                }, 2000);
+                return;
+            }
+            else if (input.includes("uhrzeit") || input.includes("spät")) {
+                const localTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+                const vnTime = new Date().toLocaleTimeString('de-DE', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
+                if (input.includes("vietnam")) response = `In Vietnam ist es gerade ${vnTime} Uhr.`;
+                else response = `Es ist hier ${localTime} Uhr.`;
+            }
+            else if (input.includes("wetter")) {
+                let city = input.includes("vietnam") ? "Hanoi" : "Berlin";
+                addMessage(`WETTER-SCAN FÜR ${city.toUpperCase()}...`, 'bot');
+                try {
+                    const res = await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=%C+%t`);
+                    const data = await res.text();
+                    response = `Wetterbericht für ${city}: ${data}.`;
+                } catch (e) { response = "Satellitenverbindung unterbrochen."; }
+            }
+            else if (input.includes("nachricht senden")) { response = "An wen soll die Nachricht gehen?"; messageStep = 1; }
+            else if (input.includes("danke")) response = "Immer zu Diensten.";
+            else if (input.includes("tschüss")) {
+                response = "System-Standby eingeleitet. Adieu.";
+                setTimeout(() => { document.body.style.opacity = "0"; setTimeout(() => location.reload(), 1500); }, 2500);
+            }
+            else {
+                // --- NEUE ZUFALLSANTWORTEN ---
+                const unknowns = [
+                    "Ich bin nur ein Sprachmodell und kann dir hierbei leider nicht helfen.",
+                    "Ich weiß leider nicht, ob ich das richtig verstanden habe.",
+                    "Das habe ich nicht verstanden.",
+                    "Entschuldigung, darauf habe ich derzeit keinen Zugriff."
+                ];
+                response = unknowns[Math.floor(Math.random() * unknowns.length)];
+            }
+
+            if (response) { addMessage(response, 'bot'); speak(response); }
+        }
+
+        function addMessage(t, type) {
+            const div = document.createElement('div'); div.className = `msg ${type}-msg`;
+            div.innerText = type === 'bot' ? `AXON //: ${t}` : `USER //: ${t}`;
+            messagesDiv.appendChild(div); messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function toggleListening() { if (recognition) micBtn.classList.contains('listening') ? recognition.stop() : recognition.start(); }
+        function handleManualSend() { const v = userInput.value.trim(); if (v) { processCommand(v); userInput.value = ""; } }
+
+        function unlockChat() {
+            const pinInput = document.getElementById('pin');
+            if (pinInput.value === "1234") {
+                document.getElementById('lock-screen').style.display = "none";
+                document.getElementById('chat-container').style.display = "flex";
+                document.body.style.opacity = "1";
+                speak("Guten Tag! Auf was wollen wir heute eingehen?");
+            } else {
+                document.getElementById('error-msg').style.display = "block";
+                pinInput.value = ""; pinInput.focus();
+            }
+        }
+
+        userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") handleManualSend(); });
+        document.getElementById('pin').addEventListener("keypress", (e) => { if (e.key === "Enter") unlockChat(); });
+    </script>
+</body>
+
+</html>

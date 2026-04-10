@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Einkaufsliste - Startseite</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+
+        .logo { font-weight: bold; font-size: 1.4rem; letter-spacing: 2px; color: #ffffff; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #bbb; font-size: 1rem; transition: color 0.3s; }
+        .nav-links a:hover { color: #007bff; }
+
+        /* --- DASHBOARD (Jetzt mit 3 kleinen + 1 breiten Box) --- */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Zwei Spalten Standard */
+            gap: 15px;
+            margin-top: 20px;
+            padding: 0 20px;
+            width: 380px; 
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .widget {
+            background-color: #1e1e1e;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border-left: 5px solid #00bcd4;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        /* Spezial-Klasse für Läden, damit es links steht */
+        .store-widget { border-left-color: #ffc107; }
+
+        /* MHD Alarm nimmt die volle Breite ein */
+        .mhd-widget { 
+            grid-column: span 2; 
+            border-left-color: #ff4d4d !important; 
+        }
+
+        .widget h4 { margin: 0; font-size: 0.7rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .widget p { margin: 5px 0 0 0; font-size: 1.1rem; font-weight: bold; color: white; }
+        .alert-text { color: #ff4d4d !important; }
+
+        .backup-section {
+            margin: 20px auto;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-radius: 15px;
+            width: 380px;
+            text-align: center;
+            border: 1px dashed #333;
+            box-sizing: border-box;
+        }
+
+        .backup-btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin: 5px;
+        }
+
+        .import-btn { background-color: #28a745; }
+
+        .main-content {
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            gap: 30px;
+            padding: 30px 0;
+        }
+
+        .button-row { display: flex; gap: 30px; }
+        .card-button {
+            width: 180px;
+            height: 180px;
+            background-color: #1e1e1e;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s;
+        }
+
+        .color-bar { height: 10px; width: 100%; }
+        .color-blue { background-color: #007bff; }
+        .color-purple { background-color: #a855f7; }
+        .color-green { background-color: #28a745; }
+        .color-yellow { background-color: #ffc107; }
+        .color-orange { background-color: #ff5722; }
+        .color-cyan { background-color: #00bcd4; }
+
+        .btn-text { flex-grow: 1; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; font-weight: bold; text-transform: uppercase; }
+        .card-button:hover { transform: translateY(-5px); background-color: #252525; }
+
+        h1 { text-align: center; color: green; margin-top: 30px; }
+        .welcome-p { text-align: center; line-height: 1.6; max-width: 500px; margin: 0 auto; padding: 0 20px; }
+
+        @media (max-width: 600px) {
+            .dashboard-container, .backup-section { width: 90%; }
+            .button-row { flex-direction: column; gap: 20px; }
+            .card-button { width: 220px; height: 220px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">EINKAUFSLISTE</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="chat.html">Axon</a>
+            <a href="kontakt3.html">Kontakt</a>
+        </div>
+    </nav>
+
+    <h1>Herzlich Willkommen</h1>
+    <p class="welcome-p">Verwalte deine Vorräte, Rezepte und Finanzen an einem Ort. Und Sie vergessen Dinge nie wieder. Für Fragen bitte an das
+         <a href="kontakt3.html">Support</a> wenden!</p>
+
+    <div class="dashboard-container">
+        <div class="widget" style="border-left-color: #00bcd4;">
+            <h4>Finanzen</h4>
+            <p id="dash-finance">0.00€</p>
+        </div>
+        <div class="widget" style="border-left-color: #a855f7;">
+            <h4>Einkäufe</h4>
+            <p id="dash-shopping">0</p>
+        </div>
+        <div class="widget store-widget">
+            <h4>Läden</h4>
+            <p id="dash-stores" style="font-size: 0.9rem;">-</p>
+        </div>
+        <div class="widget mhd-widget">
+            <h4>MHD-Alarm</h4>
+            <p id="dash-mhd">Alles frisch ✅</p>
+        </div>
+    </div>
+
+    <div class="backup-section">
+        <button class="backup-btn" onclick="exportBackup()">💾 Export</button>
+        <button class="backup-btn import-btn" onclick="document.getElementById('importFile').click()">📂 Import</button>
+        <input type="file" id="importFile" style="display:none" onchange="importBackup(event)">
+    </div>
+
+    <div class="main-content">
+        <div class="button-row">
+            <a href="vorrat.html" class="card-button"><div class="color-bar color-blue"></div><div class="btn-text">Vorrat</div></a>
+            <a href="erstellen.html" class="card-button"><div class="color-bar color-purple"></div><div class="btn-text">Erstellen</div></a>
+        </div>
+        <div class="button-row">
+            <a href="rezepte.html" class="card-button"><div class="color-bar color-green"></div><div class="btn-text">Rezepte</div></a>
+            <a href="oeffnungszeiten.html" class="card-button"><div class="color-bar color-yellow"></div><div class="btn-text">Zeiten</div></a>
+        </div>
+        <div class="button-row">
+            <a href="notizen.html" class="card-button"><div class="color-bar color-orange"></div><div class="btn-text">Notizen</div></a>
+            <a href="finanzen.html" class="card-button"><div class="color-bar color-cyan"></div><div class="btn-text">Finanzen</div></a>
+        </div>
+    </div>
+
+    <script>
+        function updateDashboard() {
+            // 1. MHD Check
+            const invData = JSON.parse(localStorage.getItem('myInventoryAmpel')) || [];
+            let expiredCount = 0;
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            invData.forEach(item => {
+                if (item.mhd) {
+                    const expiry = new Date(item.mhd);
+                    if (!isNaN(expiry.getTime())) {
+                        expiry.setHours(0,0,0,0);
+                        if (expiry < today) expiredCount++;
+                    }
+                }
+            });
+            document.getElementById('dash-mhd').innerHTML = expiredCount > 0 ? `<span class="alert-text">⚠️ ${expiredCount} Abgelaufen</span>` : "Alles frisch ✅";
+
+            // 2. Finanz Check
+            const finData = JSON.parse(localStorage.getItem('myFinanceData')) || [];
+            let totalFin = 0;
+            finData.forEach(item => totalFin += parseFloat(item.amount || 0));
+            document.getElementById('dash-finance').innerText = totalFin.toFixed(2) + "€";
+
+            // 3. Einkaufsliste Check
+            const shopData = JSON.parse(localStorage.getItem('myShoppingList')) || [];
+            const autoShopData = JSON.parse(localStorage.getItem('autoShoppingList')) || [];
+            document.getElementById('dash-shopping').innerText = (shopData.length + autoShopData.length);
+
+            // 4. Shop Status Check
+            const stores = JSON.parse(localStorage.getItem('myStores')) || [];
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            let openCount = 0;
+            stores.forEach(s => {
+                const [openH, openM] = s.open.split(':').map(Number);
+                const [closeH, closeM] = s.close.split(':').map(Number);
+                if (currentTime >= (openH * 60 + openM) && currentTime < (closeH * 60 + closeM)) openCount++;
+            });
+            document.getElementById('dash-stores').innerText = stores.length > 0 ? `${openCount} offen` : "Keine Daten";
+        }
+
+        // Backup Funktionen (Export/Import) wie gehabt...
+        function exportBackup() {
+            const allData = {
+                vorrat: localStorage.getItem('myInventoryAmpel'),
+                finanzen: localStorage.getItem('myFinanceData'),
+                budget: localStorage.getItem('myBudgetLimit'),
+                rezepte: localStorage.getItem('myRecipes'),
+                einkauf: localStorage.getItem('myShoppingList'),
+                autoEinkauf: localStorage.getItem('autoShoppingList'),
+                notizen: localStorage.getItem('myNotes'),
+                stores: localStorage.getItem('myStores')
+            };
+            const dataStr = JSON.stringify(allData);
+            const blob = new Blob([dataStr], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'einkaufsliste_backup.json';
+            link.click();
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = JSON.parse(e.target.result);
+                if(confirm("Daten überschreiben?")) {
+                    const storageKeys = { vorrat: 'myInventoryAmpel', finanzen: 'myFinanceData', budget: 'myBudgetLimit', rezepte: 'myRecipes', einkauf: 'myShoppingList', autoEinkauf: 'autoShoppingList', notizen: 'myNotes', stores: 'myStores' };
+                    Object.keys(content).forEach(key => { if(content[key]) localStorage.setItem(storageKeys[key], content[key]); });
+                    location.reload();
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        window.onload = updateDashboard;
+    </script>
+</body>
+</html>

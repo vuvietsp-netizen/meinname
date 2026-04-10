@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einkaufsliste - Smart Notes Pro</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 50px;
+        }
+
+        nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-content {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            margin: 0 auto;
+        }
+
+        .input-section {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 380px;
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        input, textarea, select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background-color: #121212;
+            color: white;
+            font-family: inherit;
+        }
+
+        .search-bar {
+            margin-top: 20px;
+            width: 380px;
+            padding: 12px;
+            border-radius: 25px;
+            border: 1px solid #444;
+            background: #1e1e1e;
+            color: white;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-bar:focus { border-color: #007bff; }
+
+        button#add-btn {
+            padding: 15px;
+            background-color: #ff5722; 
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* --- SCHLAUE SEKTIONEN --- */
+        .section-title {
+            width: 380px;
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 25px 0 10px 0;
+            display: none; /* Wird per JS eingeblendet */
+        }
+
+        #notes-list {
+            list-style: none;
+            padding: 0;
+            width: 380px;
+        }
+
+        li {
+            background-color: #1e1e1e;
+            margin-bottom: 12px;
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Gepinnte Notizen bekommen ein "Leuchten" */
+        li.is-pinned {
+            background-color: #252525;
+            box-shadow: 0 0 20px rgba(0, 123, 255, 0.2);
+            border: 1px solid rgba(0, 123, 255, 0.4);
+        }
+
+        .pin-label {
+            display: none;
+            font-size: 0.6rem;
+            background: #007bff;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            width: fit-content;
+            font-weight: bold;
+        }
+
+        li.is-pinned .pin-label { display: block; }
+
+        .note-info { flex-grow: 1; }
+        .note-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 4px; display: block; }
+        .note-text { font-size: 0.95rem; color: #ccc; line-height: 1.4; }
+
+        .prio-high { color: #ff4d4d; }
+        .prio-mid { color: #ffc107; }
+        .prio-low { color: #28a745; }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 15px;
+            margin-left: 15px;
+        }
+
+        .action-btn {
+            background: none; border: none; cursor: pointer;
+            font-size: 1.2rem; color: #444; transition: transform 0.2s;
+        }
+
+        .action-btn:hover { transform: scale(1.2); color: white; }
+        .pin-active { color: #007bff !important; }
+
+        /* Animation beim Pinnen */
+        @keyframes highlight {
+            0% { background-color: #007bff55; }
+            100% { background-color: #252525; }
+        }
+        .just-pinned { animation: highlight 1s ease-out; }
+
+        @media (max-width: 600px) {
+    /* Alles, was auf dem Handy anders sein soll: */
+    .button-row {
+        flex-direction: column; /* Stapelt Buttons untereinander */
+        align-items: center;
+        gap: 20px;
+    }
+
+    .card-button, .input-section, #inventory-list, .total-display {
+        width: 90% !important; /* Nutzt fast die ganze Breite des Handys */
+        max-width: 350px;
+    }
+    
+    h1 {
+        padding-left: 20px !important; /* Entfernt den riesigen Abstand von der Desktop-Ansicht */
+        font-size: 1.5rem;
+    }
+    
+    p {
+        padding-left: 20px !important;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-content">
+            <div style="font-weight: bold; letter-spacing: 2px;">SMART NOTES</div>
+            <a href="index.html" style="color: #bbb; text-decoration: none;">Home</a>
+        </div>
+    </nav>
+
+    <div class="input-section">
+        <input type="text" id="note-title" placeholder="Titel...">
+        <textarea id="note-content" rows="3" placeholder="Notiz schreiben..."></textarea>
+        <select id="note-prio">
+            <option value="prio-low">Niedrige Priorität</option>
+            <option value="prio-mid">Mittlere Priorität</option>
+            <option value="prio-high">Hohe Priorität</option>
+        </select>
+        <button id="add-btn">Speichern</button>
+    </div>
+
+    <input type="text" id="search" class="search-bar" placeholder="🔍 Notiz suchen...">
+
+    <div id="pin-head" class="section-title">📌 Fixierte Notizen</div>
+    <ul id="pinned-list" class="note-container"></ul>
+
+    <div id="all-head" class="section-title">📋 Alle Notizen</div>
+    <ul id="notes-list" class="note-container"></ul>
+
+    <script>
+        const titleInput = document.getElementById('note-title');
+        const contentInput = document.getElementById('note-content');
+        const prioInput = document.getElementById('note-prio');
+        const searchInput = document.getElementById('search');
+        const btn = document.getElementById('add-btn');
+        const mainList = document.getElementById('notes-list');
+        const pinnedList = document.getElementById('pinned-list');
+
+        const colors = ['#007bff', '#a855f7', '#28a745', '#ffc107'];
+
+        window.onload = loadNotes;
+
+        function saveNotes() {
+            const notes = [];
+            document.querySelectorAll('li').forEach(li => {
+                notes.push({
+                    title: li.querySelector('.note-title').innerText,
+                    content: li.querySelector('.note-text').innerText,
+                    prio: li.dataset.prio,
+                    color: li.style.borderLeftColor,
+                    pinned: li.classList.contains('is-pinned')
+                });
+            });
+            localStorage.setItem('myFinalNotes', JSON.stringify(notes));
+            updateHeadings();
+        }
+
+        function updateHeadings() {
+            document.getElementById('pin-head').style.display = pinnedList.children.length > 0 ? 'block' : 'none';
+            document.getElementById('all-head').style.display = mainList.children.length > 0 ? 'block' : 'none';
+        }
+
+        function loadNotes() {
+            mainList.innerHTML = "";
+            pinnedList.innerHTML = "";
+            const saved = JSON.parse(localStorage.getItem('myFinalNotes')) || [];
+            
+            // Erst gepinnte, dann ungepinnte
+            saved.forEach(note => createNoteElement(note));
+            updateHeadings();
+        }
+
+        function createNoteElement(note) {
+            const li = document.createElement('li');
+            const itemColor = note.color || colors[Math.floor(Math.random() * colors.length)];
+            
+            if(note.pinned) li.classList.add('is-pinned');
+            li.style.borderLeft = `6px solid ${itemColor}`;
+            li.dataset.prio = note.prio;
+
+            li.innerHTML = `
+                <div class="note-info">
+                    <span class="pin-label">FIXIERT</span>
+                    <span class="note-title ${note.prio}">${note.title || 'Notiz'}</span>
+                    <div class="note-text">${note.content}</div>
+                </div>
+                <div class="actions">
+                    <button class="action-btn pin-btn ${note.pinned ? 'pin-active' : ''}">📌</button>
+                    <button class="action-btn delete-btn">×</button>
+                </div>
+            `;
+
+            li.querySelector('.pin-btn').addEventListener('click', function() {
+                const wasPinned = li.classList.contains('is-pinned');
+                li.classList.toggle('is-pinned');
+                this.classList.toggle('pin-active');
+                
+                if(!wasPinned) li.classList.add('just-pinned');
+                
+                setTimeout(() => {
+                    saveNotes();
+                    loadNotes();
+                }, 300);
+            });
+
+            li.querySelector('.delete-btn').addEventListener('click', () => {
+                li.style.transform = "translateX(100px)";
+                li.style.opacity = "0";
+                setTimeout(() => { li.remove(); saveNotes(); }, 300);
+            });
+
+            if(note.pinned) {
+                pinnedList.appendChild(li);
+            } else {
+                mainList.appendChild(li);
+            }
+        }
+
+        btn.addEventListener('click', () => {
+            if (contentInput.value.trim() !== "") {
+                createNoteElement({
+                    title: titleInput.value,
+                    content: contentInput.value,
+                    prio: prioInput.value,
+                    pinned: false
+                });
+                saveNotes();
+                titleInput.value = ""; contentInput.value = "";
+            }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('li').forEach(li => {
+                const isMatch = li.innerText.toLowerCase().includes(term);
+                li.style.display = isMatch ? 'flex' : 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

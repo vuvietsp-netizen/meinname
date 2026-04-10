@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einkaufsliste - Rezepte</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 50px;
+        }
+
+        nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-content {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            margin: 0 auto;
+        }
+
+        .input-section {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 350px;
+        }
+
+        input, textarea {
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background-color: #1e1e1e;
+            color: white;
+            font-family: inherit;
+            resize: none;
+        }
+
+        button#add-btn {
+            padding: 15px;
+            background-color: #28a745; /* Grün */
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+        }
+
+        #recipe-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+            width: 380px;
+        }
+
+        li {
+            background-color: #1e1e1e;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .recipe-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .recipe-content {
+            padding: 0 15px 15px 15px;
+            display: none; 
+            border-top: 1px solid #333;
+            font-size: 0.9rem;
+            color: #bbb;
+            white-space: pre-wrap; 
+        }
+
+        .check-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #555;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover { color: #ff4d4d; }
+
+        /* Kleine Info-Box */
+        #status-msg {
+            position: fixed;
+            bottom: 20px;
+            background: #333;
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 600px) {
+    /* Alles, was auf dem Handy anders sein soll: */
+    .button-row {
+        flex-direction: column; /* Stapelt Buttons untereinander */
+        align-items: center;
+        gap: 20px;
+    }
+
+    .card-button, .input-section, #inventory-list, .total-display {
+        width: 90% !important; /* Nutzt fast die ganze Breite des Handys */
+        max-width: 350px;
+    }
+    
+    h1 {
+        padding-left: 20px !important; /* Entfernt den riesigen Abstand von der Desktop-Ansicht */
+        font-size: 1.5rem;
+    }
+    
+    p {
+        padding-left: 20px !important;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-content">
+            <div style="font-weight: bold; letter-spacing: 2px;">REZEPTE</div>
+            <div style="display: flex; gap: 20px;">
+                <a href="index.html" style="color: #00bcd4; text-decoration: none; font-weight: bold;">Home</a>
+                <a href="erstellen.html" style="color: #00bcd4; text-decoration: none; font-weight: bold;">Einkaufsliste</a>
+                <a href="finanzen.html" style="color: #00bcd4; text-decoration: none; font-weight: bold;">Finanzen</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="input-section">
+        <input type="text" id="recipe-name" placeholder="Name des Gerichts">
+        <textarea id="recipe-text" rows="4" placeholder="Zutaten hier auflisten (z.B. Milch, Eier)..."></textarea>
+        <button id="add-btn">Rezept speichern</button>
+    </div>
+
+    <ul id="recipe-list"></ul>
+    <div id="status-msg"></div>
+
+    <script>
+        const nameInput = document.getElementById('recipe-name');
+        const textInput = document.getElementById('recipe-text');
+        const btn = document.getElementById('add-btn');
+        const list = document.getElementById('recipe-list');
+        const statusMsg = document.getElementById('status-msg');
+
+        const colors = ['#28a745', '#a855f7', '#ffc107', '#007bff'];
+
+        window.onload = () => {
+            const saved = JSON.parse(localStorage.getItem('myRecipes')) || [];
+            saved.forEach(recipe => createRecipeItem(recipe.name, recipe.text, recipe.color));
+        };
+
+        function showMsg(text) {
+            statusMsg.innerText = text;
+            statusMsg.style.display = 'block';
+            setTimeout(() => { statusMsg.style.display = 'none'; }, 3000);
+        }
+
+        function saveRecipes() {
+            const data = [];
+            document.querySelectorAll('li').forEach(li => {
+                data.push({
+                    name: li.querySelector('.recipe-title').innerText,
+                    text: li.querySelector('.recipe-text-body').innerText,
+                    color: li.style.borderLeftColor
+                });
+            });
+            localStorage.setItem('myRecipes', JSON.stringify(data));
+        }
+
+        function checkIngredients(text) {
+            const invData = JSON.parse(localStorage.getItem('myInventoryAmpel')) || [];
+            let autoShopping = JSON.parse(localStorage.getItem('autoShoppingList')) || [];
+            let addedCount = 0;
+
+            // Wir gehen davon aus, dass Zutaten durch Komma oder Zeilenumbruch getrennt sind
+            const ingredients = text.split(/[\n,]+/).map(i => i.trim().toLowerCase()).filter(i => i !== "");
+
+            ingredients.forEach(ing => {
+                // Prüfen ob Zutat im Vorrat auf Rot (Leer) steht
+                const itemInInv = invData.find(item => item.text.toLowerCase() === ing);
+                
+                if (itemInInv && itemInInv.status === 'red') {
+                    if (!autoShopping.includes(itemInInv.text)) {
+                        autoShopping.push(itemInInv.text);
+                        addedCount++;
+                    }
+                }
+            });
+
+            if (addedCount > 0) {
+                localStorage.setItem('autoShoppingList', JSON.stringify(autoShopping));
+                showMsg(`${addedCount} fehlende Zutaten auf Einkaufsliste gesetzt!`);
+            } else {
+                showMsg("Alle Zutaten scheinen vorrätig zu sein!");
+            }
+        }
+
+        function createRecipeItem(name, text, color) {
+            const li = document.createElement('li');
+            const itemColor = color || colors[Math.floor(Math.random() * colors.length)];
+            li.style.borderLeft = `6px solid ${itemColor}`;
+            
+            li.innerHTML = `
+                <div class="recipe-header">
+                    <span class="recipe-title">${name}</span>
+                    <button class="delete-btn">×</button>
+                </div>
+                <div class="recipe-content">
+                    <div class="recipe-text-body">${text}</div>
+                    <button class="check-btn">🔍 Zutaten im Vorrat prüfen</button>
+                </div>
+            `;
+
+            // Aufklapp-Funktion
+            li.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-btn') || e.target.classList.contains('check-btn')) return;
+                const content = li.querySelector('.recipe-content');
+                content.style.display = content.style.display === 'block' ? 'none' : 'block';
+            });
+
+            // Delete
+            li.querySelector('.delete-btn').addEventListener('click', () => {
+                li.remove();
+                saveRecipes();
+            });
+
+            // Check Ingredients
+            li.querySelector('.check-btn').addEventListener('click', () => {
+                checkIngredients(text);
+            });
+
+            list.appendChild(li);
+        }
+
+        btn.addEventListener('click', () => {
+            if (nameInput.value.trim() !== "") {
+                createRecipeItem(nameInput.value.trim(), textInput.value.trim());
+                saveRecipes();
+                nameInput.value = "";
+                textInput.value = "";
+            }
+        });
+    </script>
+</body>
+
+</html>

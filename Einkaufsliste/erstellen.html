@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Einkaufsliste | Erstellen</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-content {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            margin: 0 auto;
+        }
+
+        /* Eingabebereich */
+        .input-section {
+            margin-top: 50px;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background-color: #1e1e1e;
+            color: white;
+            width: 250px;
+            font-family: inherit;
+        }
+
+        button#add-btn {
+            padding: 12px 20px;
+            background-color: #a855f7; /* Lila wie im Dashboard */
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+        }
+
+        /* Liste */
+        #shopping-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+            width: 380px;
+        }
+
+        li {
+            background-color: #1e1e1e;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border-left: 6px solid #a855f7;
+            transition: all 0.3s ease;
+        }
+
+        .item-text {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .check-btn {
+            background: none;
+            border: none;
+            color: #555;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .check-btn:hover {
+            color: #28a745;
+        }
+
+        .auto-badge {
+            font-size: 0.65rem;
+            background-color: #ff4d4d;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 10px;
+            text-transform: uppercase;
+        }
+
+        /* --- MODERNES MODAL (PREIS-ABFRAGE) --- */
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 20px;
+            width: 320px;
+            text-align: center;
+            border: 1px solid #333;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            color: #00bcd4;
+            font-size: 1.2rem;
+        }
+
+        .modal-box input {
+            width: 80%;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2rem;
+            border-color: #00bcd4;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-confirm { background-color: #28a745; color: white; }
+        .btn-cancel { background-color: #444; color: white; }
+
+        @media (max-width: 600px) {
+    /* Alles, was auf dem Handy anders sein soll: */
+    .button-row {
+        flex-direction: column; /* Stapelt Buttons untereinander */
+        align-items: center;
+        gap: 20px;
+    }
+
+    .card-button, .input-section, #inventory-list, .total-display {
+        width: 90% !important; /* Nutzt fast die ganze Breite des Handys */
+        max-width: 350px;
+    }
+    
+    h1 {
+        padding-left: 20px !important; /* Entfernt den riesigen Abstand von der Desktop-Ansicht */
+        font-size: 1.5rem;
+    }
+    
+    p {
+        padding-left: 20px !important;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-content">
+            <div style="font-weight: bold; letter-spacing: 2px;">ERSTELLEN</div>
+            <div style="display: flex; gap: 20px;">
+                <a href="index.html" style="color: #00bcd4; text-decoration: none; font-weight: bold;">Home</a>
+                <a href="vorrat.html" style="color: #00bcd4; text-decoration: none; font-weight: bold">Vorrat</a>
+                <a href="finanzen.html" style="color: #00bcd4; text-decoration: none; font-weight: bold">Finanzen</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="input-section">
+        <input type="text" id="item-input" placeholder="Artikel hinzufügen...">
+        <button id="add-btn">Hinzufügen</button>
+    </div>
+
+    <ul id="shopping-list"></ul>
+
+    <div id="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modal-title">Preis eingeben</h3>
+            <p id="modal-item-name" style="color: #888;"></p>
+            <input type="number" id="modal-price-input" placeholder="0.00" step="0.01">
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">Abbrechen</button>
+                <button class="modal-btn btn-confirm" id="modal-confirm-btn">Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('item-input');
+        const btn = document.getElementById('add-btn');
+        const list = document.getElementById('shopping-list');
+        
+        const modal = document.getElementById('modal-overlay');
+        const modalPriceInput = document.getElementById('modal-price-input');
+        const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+        const modalItemNameDisp = document.getElementById('modal-item-name');
+
+        let currentItemToDelete = null;
+
+        window.onload = () => {
+            loadShoppingList();
+            checkAutoItems();
+        };
+
+        function loadShoppingList() {
+            const saved = JSON.parse(localStorage.getItem('myShoppingList')) || [];
+            saved.forEach(item => createListItem(item));
+        }
+
+        function checkAutoItems() {
+            const autoItems = JSON.parse(localStorage.getItem('autoShoppingList')) || [];
+            autoItems.forEach(itemName => {
+                if (!isDuplicate(itemName)) {
+                    createListItem(itemName, true);
+                }
+            });
+            saveShoppingList();
+        }
+
+        function isDuplicate(name) {
+            const currentItems = document.querySelectorAll('.item-text');
+            return Array.from(currentItems).some(el => el.innerText.split(' LEER')[0].trim() === name);
+        }
+
+        function saveShoppingList() {
+            const items = [];
+            document.querySelectorAll('.item-text').forEach(span => {
+                items.push(span.innerText.split(' LEER')[0].trim());
+            });
+            localStorage.setItem('myShoppingList', JSON.stringify(items));
+        }
+
+        function createListItem(text, isAuto = false) {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span class="item-text">
+                    ${text}${isAuto ? '<span class="auto-badge">Leer</span>' : ''}
+                </span>
+                <button class="check-btn">✔</button>
+            `;
+
+            li.querySelector('.check-btn').onclick = () => openModal(text, li);
+            list.appendChild(li);
+        }
+
+        // Modal Logik
+        function openModal(name, liElement) {
+            currentItemToDelete = { name, li: liElement };
+            modalItemNameDisp.innerText = `Wie viel hat "${name}" gekostet?`;
+            modalPriceInput.value = "";
+            modal.style.display = "flex";
+            modalPriceInput.focus();
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        modalConfirmBtn.onclick = () => {
+            const price = parseFloat(modalPriceInput.value) || 0;
+            const name = currentItemToDelete.name;
+
+            // 1. In Finanzen speichern
+            if (price > 0) {
+                localStorage.setItem('pendingFinanceItem', JSON.stringify({ name: name, amount: price }));
+            }
+
+            // 2. Vorrat Signal senden
+            let autoItems = JSON.parse(localStorage.getItem('autoShoppingList')) || [];
+            autoItems = autoItems.filter(i => i !== name);
+            localStorage.setItem('autoShoppingList', JSON.stringify(autoItems));
+            localStorage.setItem('resetVorratItem', name);
+
+            // 3. UI Update
+            currentItemToDelete.li.style.transform = "translateX(30px)";
+            currentItemToDelete.li.style.opacity = "0";
+            
+            setTimeout(() => {
+                currentItemToDelete.li.remove();
+                saveShoppingList();
+                closeModal();
+            }, 300);
+        };
+
+        btn.onclick = () => {
+            if (input.value.trim() !== "") {
+                createListItem(input.value.trim());
+                saveShoppingList();
+                input.value = "";
+            }
+        };
+
+        input.onkeypress = (e) => { if (e.key === 'Enter') btn.onclick(); };
+
+    </script>
+</body>
+
+</html>

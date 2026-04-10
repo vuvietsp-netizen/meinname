@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öffnungszeiten</title>
+    <style>
+        body { background-color: #121212; color: white; font-family: -apple-system, sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        nav { width: 100%; display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .card { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        input { background: #222; border: 1px solid #333; color: white; padding: 10px; border-radius: 5px; width: calc(100% - 22px); margin-bottom: 10px; }
+        button { background: #ffc107; border: none; padding: 10px; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .store-list { margin-top: 20px; width: 100%; max-width: 400px; }
+        .store-item { background: #252525; padding: 10px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #ffc107; }
+        .delete-btn { color: #ff4d4d; cursor: pointer; background: none; border: none; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div style="font-weight: bold;">ÖFFNUNGSZEITEN</div>
+        <a href="index.html" style="color: #bbb; text-decoration: none;">Home</a>
+    </nav>
+
+    <div class="card">
+        <input type="text" id="storeName" placeholder="Ladenname (z.B. Rewe)">
+        <div style="display: flex; gap: 10px;">
+            <input type="time" id="openTime" value="07:00">
+            <input type="time" id="closeTime" value="22:00">
+        </div>
+        <button onclick="addStore()">Laden speichern</button>
+    </div>
+
+    <div class="store-list" id="storeList"></div>
+
+    <script>
+        function addStore() {
+            const name = document.getElementById('storeName').value;
+            const open = document.getElementById('openTime').value;
+            const close = document.getElementById('closeTime').value;
+            if(!name) return;
+
+            const stores = JSON.parse(localStorage.getItem('myStores')) || [];
+            stores.push({ name, open, close });
+            localStorage.setItem('myStores', JSON.stringify(stores));
+            renderStores();
+            document.getElementById('storeName').value = "";
+        }
+
+        function deleteStore(index) {
+            const stores = JSON.parse(localStorage.getItem('myStores')) || [];
+            stores.splice(index, 1);
+            localStorage.setItem('myStores', JSON.stringify(stores));
+            renderStores();
+        }
+
+        function renderStores() {
+            const stores = JSON.parse(localStorage.getItem('myStores')) || [];
+            const list = document.getElementById('storeList');
+            list.innerHTML = "";
+            stores.forEach((s, i) => {
+                list.innerHTML += `
+                    <div class="store-item">
+                        <div>
+                            <strong>${s.name}</strong><br>
+                            <small>${s.open} - ${s.close} Uhr</small>
+                        </div>
+                        <button class="delete-btn" onclick="deleteStore(${i})">×</button>
+                    </div>
+                `;
+            });
+        }
+        window.onload = renderStores;
+    </script>
+</body>
+</html>

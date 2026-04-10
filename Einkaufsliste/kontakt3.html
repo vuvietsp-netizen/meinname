@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gridmind | Kontakt</title>
+    <style>
+        body { 
+            background-color: lightpink; 
+            color: #c9d1d9; 
+            font-family: '-apple-system', sans-serif; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .contact-container {
+            background: #40679ee0;
+            border: 1px solid #40679ee0;
+            padding: 40px; /* Mehr Innenabstand für die Länge */
+            border-radius: 12px;
+            width: 100%;
+            max-width: 550px; /* Etwas breiter für einen edlen Look */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 { color: #58a6ff; margin-bottom: 30px; text-align: center; }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 25px; /* Größerer Abstand zwischen den Blöcken */
+            text-align: left;
+        }
+
+        .field-label {
+            color: #8b949e;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fixed-email, .styled-input, .styled-textarea {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            padding: 15px; /* Mehr Padding für ein massiveres Gefühl */
+            border-radius: 8px;
+            color: #c9d1d9;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .fixed-email { color: #f2e05a; font-family: monospace; }
+
+        .styled-textarea {
+            height: 250px; /* Deutlich länger für mehr Text */
+            resize: vertical; /* Erlaubt nur vertikales Ziehen */
+        }
+
+        .styled-input:focus, .styled-textarea:focus {
+            border-color: #58a6ff;
+            box-shadow: 0 0 8px rgba(88, 166, 255, 0.2);
+        }
+
+        /* Button Bereich */
+        .action-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px; /* Abstand zwischen Senden und Abbrechen */
+            margin-top: 10px;
+        }
+
+        .send-btn {
+            width: 100%;
+            background-color: #238636;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .send-btn:hover {
+            background-color: #2ea043;
+            transform: translateY(-2px);
+        }
+
+        .cancel-link {
+            color: #f85149; /* Rötlich für "Abbrechen" */
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .cancel-link:hover {
+            color: #ff7b72;
+            text-decoration: underline;
+        }
+
+        /* Erfolg-Box */
+        #success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+
+
+    <div class="contact-container">
+        <div id="contact-content">
+            <h2>Nachricht an den Empfänger</h2>
+            
+            <div class="input-group">
+                <label class="field-label">An:</label>
+                <div class="fixed-email">duong@einkaufsliste.de</div>
+            </div>
+
+            <div class="input-group">
+                <label class="field-label">Betreff:</label>
+                <input type="text" id="subject-input" class="styled-input" placeholder="Wer sind Sie?">
+            </div>
+
+            <div class="input-group">
+                <label class="field-label">Ihre Nachricht:</label>
+                <textarea id="user-message" class="styled-textarea" placeholder="Ihre ausführliche Nachricht..."></textarea>
+            </div>
+
+            <div class="action-area">
+                <button class="send-btn" onclick="sendMail()">Nachricht senden</button>
+                <a href="index.html" class="cancel-link">Abbrechen</a>
+            </div>
+        </div>
+
+        <div id="success-message">
+            <div style="font-size: 50px; color: #2ea043; margin-bottom: 20px;">✔</div>
+            <h3>Übermittlung erfolgreich</h3>
+            <p>Ihre Nachricht wurde an das Gridmind-System übertragen.</p>
+            <a href="index.html" style="color: #58a6ff; text-decoration: none; margin-top: 20px; display: inline-block;">Zurück zum Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        function sendMail() {
+            const subject = document.getElementById('subject-input').value;
+            const message = document.getElementById('user-message').value;
+
+            if(subject.trim() === "" || message.trim() === "") {
+                alert("Bitte füllen Sie beide Felder aus.");
+                return;
+            }
+
+            document.getElementById('contact-content').style.display = 'none';
+            document.getElementById('success-message').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>

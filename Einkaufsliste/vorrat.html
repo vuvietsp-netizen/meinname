@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einkaufsliste | Vorrat & MHD</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 50px;
+        }
+
+        nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-content {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            margin: 0 auto;
+        }
+
+        .input-section {
+            margin-top: 50px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 380px;
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .input-row { display: flex; gap: 10px; }
+
+        input {
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background-color: #121212;
+            color: white;
+            font-family: inherit;
+            flex-grow: 1;
+        }
+
+        button#add-btn {
+            padding: 12px;
+            background-color: #007bff;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #inventory-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+            width: 380px;
+        }
+
+        li {
+            background-color: #1e1e1e;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border-left: 6px solid #28a745;
+        }
+
+        .item-main { display: flex; flex-direction: column; gap: 4px; }
+        .item-name { font-weight: bold; font-size: 1.1rem; }
+        
+        .status-text { font-size: 0.7rem; font-weight: bold; text-transform: uppercase; }
+        .mhd-text { font-size: 0.8rem; color: #888; }
+
+        /* Warn-Styles */
+        .mhd-warning { color: #ffc107 !important; font-weight: bold; }
+        .mhd-expired { 
+            color: #ff4d4d !important; 
+            font-weight: bold; 
+            animation: blink 1.5s infinite; 
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .controls { display: flex; align-items: center; gap: 8px; }
+        .status-dot {
+            width: 24px; height: 24px; border-radius: 50%;
+            border: 2px solid transparent; cursor: pointer; opacity: 0.3;
+        }
+        .status-dot.active { opacity: 1; border-color: white; transform: scale(1.1); }
+        .dot-red { background-color: #ff4d4d; }
+        .dot-yellow { background-color: #ffc107; }
+        .dot-green { background-color: #28a745; }
+
+        .delete-btn { background: none; border: none; color: #555; font-size: 1.2rem; cursor: pointer; }
+
+        @media (max-width: 600px) {
+    /* Alles, was auf dem Handy anders sein soll: */
+    .button-row {
+        flex-direction: column; /* Stapelt Buttons untereinander */
+        align-items: center;
+        gap: 20px;
+    }
+
+    .card-button, .input-section, #inventory-list, .total-display {
+        width: 90% !important; /* Nutzt fast die ganze Breite des Handys */
+        max-width: 350px;
+    }
+    
+    h1 {
+        padding-left: 20px !important; /* Entfernt den riesigen Abstand von der Desktop-Ansicht */
+        font-size: 1.5rem;
+    }
+    
+    p {
+        padding-left: 20px !important;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-content">
+            <div style="font-weight: bold; letter-spacing: 2px;">VORRAT & MHD</div>
+            <div style="display: flex; gap: 15px;">
+                <a href="index.html" style="color: #00bcd4; text-decoration: none;">Home</a>
+                <a href="erstellen.html" style="color: #00bcd4; text-decoration: none;">Einkauf</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="input-section">
+        <div class="input-row">
+            <input type="text" id="inv-input" placeholder="Gegenstand...">
+            <input type="date" id="mhd-input">
+        </div>
+        <button id="add-btn">Hinzufügen</button>
+    </div>
+
+    <ul id="inventory-list"></ul>
+
+    <script>
+        const input = document.getElementById('inv-input');
+        const mhdInput = document.getElementById('mhd-input');
+        const btn = document.getElementById('add-btn');
+        const list = document.getElementById('inventory-list');
+
+        const statusSettings = {
+            red: { label: 'Leer', color: '#ff4d4d' },
+            yellow: { label: 'Knapp', color: '#ffc107' },
+            green: { label: 'Voll', color: '#28a745' }
+        };
+
+        window.onload = () => {
+            const saved = JSON.parse(localStorage.getItem('myInventoryAmpel')) || [];
+            saved.forEach(item => createInvItem(item.text, item.sideColor, item.status, item.mhd));
+            setInterval(checkExternalResets, 2000);
+        };
+
+        function checkExternalResets() {
+            const resetItemName = localStorage.getItem('resetVorratItem');
+            if (resetItemName) {
+                document.querySelectorAll('li').forEach(li => {
+                    if (li.querySelector('.item-name').innerText === resetItemName) {
+                        changeStatus(li.querySelector('.dot-green'), 'green');
+                    }
+                });
+                localStorage.removeItem('resetVorratItem');
+            }
+        }
+
+        function saveInv() {
+            const data = [];
+            document.querySelectorAll('li').forEach(li => {
+                data.push({
+                    text: li.querySelector('.item-name').innerText,
+                    sideColor: li.style.borderLeftColor,
+                    status: li.dataset.status,
+                    mhd: li.dataset.mhd
+                });
+            });
+            localStorage.setItem('myInventoryAmpel', JSON.stringify(data));
+        }
+
+        function createInvItem(text, sideColor, status = 'green', mhdDate = "") {
+            const li = document.createElement('li');
+            li.style.borderLeft = `6px solid ${sideColor || '#007bff'}`;
+            li.dataset.status = status;
+            li.dataset.mhd = mhdDate;
+
+            let mhdDisplay = "Kein Datum";
+            let mhdClass = "";
+
+            if (mhdDate) {
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const expiry = new Date(mhdDate);
+                const diffDays = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+
+                mhdDisplay = `MHD: ${expiry.toLocaleDateString('de-DE')}`;
+                if (diffDays < 0) {
+                    mhdClass = "mhd-expired";
+                    mhdDisplay = "⚠️ ABGELAUFEN: " + expiry.toLocaleDateString('de-DE');
+                } else if (diffDays <= 3) {
+                    mhdClass = "mhd-warning";
+                    mhdDisplay = "⏳ Bald ablaufend: " + expiry.toLocaleDateString('de-DE');
+                }
+            }
+
+            li.innerHTML = `
+                <div class="item-main">
+                    <span class="item-name">${text}</span>
+                    <span class="status-text" style="color: ${statusSettings[status].color}">${statusSettings[status].label}</span>
+                    <span class="mhd-text ${mhdClass}">${mhdDisplay}</span>
+                </div>
+                <div class="controls">
+                    <div class="status-dot dot-red ${status === 'red' ? 'active' : ''}" onclick="changeStatus(this, 'red')"></div>
+                    <div class="status-dot dot-yellow ${status === 'yellow' ? 'active' : ''}" onclick="changeStatus(this, 'yellow')"></div>
+                    <div class="status-dot dot-green ${status === 'green' ? 'active' : ''}" onclick="changeStatus(this, 'green')"></div>
+                    <button class="delete-btn" onclick="removeItem(this)">×</button>
+                </div>
+            `;
+            list.appendChild(li);
+        }
+
+        window.changeStatus = (el, newStatus) => {
+            const li = el.closest('li');
+            const itemName = li.querySelector('.item-name').innerText;
+            li.dataset.status = newStatus;
+            const label = li.querySelector('.status-text');
+            label.innerText = statusSettings[newStatus].label;
+            label.style.color = statusSettings[newStatus].color;
+            li.querySelectorAll('.status-dot').forEach(dot => dot.classList.remove('active'));
+            el.classList.add('active');
+
+            // Sync mit Einkaufsliste
+            let autoItems = JSON.parse(localStorage.getItem('autoShoppingList')) || [];
+            if (newStatus === 'red') {
+                if (!autoItems.includes(itemName)) autoItems.push(itemName);
+            } else {
+                autoItems = autoItems.filter(i => i !== itemName);
+            }
+            localStorage.setItem('autoShoppingList', JSON.stringify(autoItems));
+            saveInv();
+        };
+
+        window.removeItem = (el) => {
+            el.closest('li').remove();
+            saveInv();
+        };
+
+        btn.onclick = () => {
+            if (input.value.trim() !== "") {
+                createInvItem(input.value.trim(), "", 'green', mhdInput.value);
+                saveInv();
+                input.value = "";
+                mhdInput.value = "";
+            }
+        };
+    </script>
+</body>
+</html>
